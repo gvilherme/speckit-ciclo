@@ -9,7 +9,12 @@ Precisa de Python no PATH (`python3`; no Windows, `python`) e de git.
 
 Em cada repositório, crie `.github/revisor/contexto.md` (onde estão as RNs e como o teste se liga a elas)
 e `.github/revisor/config.json` (`comandoTestes` e `relatorios`). Use `exemplo-java/` como modelo.
-Depois: `copilot --agent revisor`.
+Depois, na raiz do repositório:
+
+    copilot --agent revisor --add-dir "$HOME/.copilot/revisor"
+
+Sem o `--add-dir`, o Copilot pode barrar o script (visto no Windows com `-p`). O comando de teste
+(`mvn`, por exemplo) e o Java precisam estar no PATH. Fixe um modelo com `--model`.
 
 ## Testar o exemplo
 

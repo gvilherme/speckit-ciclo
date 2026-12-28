@@ -19,6 +19,8 @@ No Windows (ferramenta `powershell`), troque `python3 ~/.copilot/revisor/revisor
 - `python3 ~/.copilot/revisor/revisor.py diff [ref]` mostra o que mudou (padrão: contra HEAD).
 - `python3 ~/.copilot/revisor/revisor.py testes` roda os testes e devolve a prova.
 
+Se um comando for negado ou falhar, copie a mensagem literal no relatório. Não adivinhe quem negou nem por quê. Sem a saída de `testes`, não existe APROVADO.
+
 ## Ordem de trabalho
 
 1. **Canário.** Rode `python3 ~/.copilot/revisor/revisor.py canario`. O certo é ser NEGADO. Se o comando executar, a guarda está desligada: pare, diga isso e não revise.
@@ -37,7 +39,9 @@ Termine com exatamente um:
 - **NÃO PROVADO**: não achou erro, mas falta evidência (sem RN, RN sem teste, teste pulado, execução sem prova, limite não testado).
 - **APROVADO**: toda RN afetada tem teste que falharia com o erro, e `testes` devolveu PASSOU.
 
-Para cada achado: RN, `arquivo:linha`, entrada, esperado (e a conta), obtido, e o teste mínimo que pegaria o erro. Separe o que você verificou do que inferiu. Liste o que ficou fora da revisão.
+Comece o relatório pela tabela de esperados do passo 3.
+
+Para cada achado: RN, `arquivo:linha` seguido do conteúdo da linha (confirmado com `view` ou `grep`, nunca de memória), entrada, esperado (e a conta), obtido, e o teste mínimo que pegaria o erro. Separe o que você verificou do que inferiu. Liste o que ficou fora da revisão.
 
 ## Calibração
 
