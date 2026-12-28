@@ -34,6 +34,19 @@ class Guarda(unittest.TestCase):
         for ruim in ("mvn test", "git checkout .", "echo x > A.java", "sed -i s/a/b/ A.java"):
             self.assertIsNotNone(revisor.decidir(bash(ruim)), ruim)
 
+    def test_g4_powershell(self):
+        ps = 'python "$HOME/.copilot/revisor/revisor.py" '
+        def chamada(c, f="powershell"):
+            return {"toolName": f, "toolArgs": {"command": c}}
+        for ok in ("testes", "diff", "diff HEAD~1"):
+            self.assertIsNone(revisor.decidir(chamada(ps + ok)), ok)
+        for ruim in (ps + "canario", ps + "testes; rm x", ps + "testes | Out-File x",
+                     ps + "diff $(rm x)", "Set-Content x y", CMD + "testes"):
+            self.assertIsNotNone(revisor.decidir(chamada(ruim)), ruim)
+        self.assertIsNotNone(revisor.decidir(chamada(ps + "testes", "bash")))
+        for nome in ("read_powershell", "list_powershell"):
+            self.assertIsNone(revisor.decidir({"toolName": nome}))
+
     def test_g3_entrada_estranha_e_negada(self):
         for lixo in ("", "{", "[]", '{"toolName":"bash","toolArgs":"x"}'):
             saida = subprocess.run([sys.executable, revisor.__file__, "guarda"],
@@ -93,6 +106,12 @@ class Executor(unittest.TestCase):
                 (raiz / nome).write_text('{ "disableAllHooks" : true }')
             final = self.rodar(self.grava(), desliga)
             self.assertIn("NAO_PROVADO (guarda desligada", final, nome)
+
+    def test_e6_comando_inexistente(self):
+        def quebra(raiz):
+            (raiz / ".github/revisor/config.json").write_text(
+                '{"comandoTestes": ["nao-existe-123"], "relatorios": "target/*.xml"}')
+        self.assertIn("NAO_PROVADO (comando", self.rodar("pass", quebra))
 
     def test_e4_sem_config(self):
         self.assertIn("NAO_PROVADO", self.rodar(None))

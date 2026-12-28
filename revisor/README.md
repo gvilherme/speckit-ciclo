@@ -2,7 +2,10 @@
 
 ## Instalar (uma vez por máquina, vale para todos os repositórios)
 
-    cp -r copilot/. ~/.copilot/
+    cp -r copilot/. ~/.copilot/                            # macOS e Linux
+    Copy-Item copilot\* $HOME\.copilot -Recurse -Force    # Windows (PowerShell)
+
+Precisa de Python no PATH (`python3`; no Windows, `python`) e de git.
 
 Em cada repositório, crie `.github/revisor/contexto.md` (onde estão as RNs e como o teste se liga a elas)
 e `.github/revisor/config.json` (`comandoTestes` e `relatorios`). Use `exemplo-java/` como modelo.

@@ -6,18 +6,21 @@ Uso: revisor.py guarda | testes | diff [ref]
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-LEITURA = {"view", "grep", "rg", "glob", "read_bash", "list_bash"}
-COMANDO = re.compile(
-    r"python3 ~/\.copilot/revisor/revisor\.py "
-    r"(testes|diff( [A-Za-z0-9_][A-Za-z0-9_./~^-]*)?)"
-)
-
+LEITURA = {"view", "grep", "rg", "glob", "read_bash", "list_bash",
+           "read_powershell", "list_powershell"}
+MODOS = r" (testes|diff( [A-Za-z0-9_][A-Za-z0-9_./~^-]*)?)"
+# uma forma de chamada por terminal; nada além disso passa (G2, G4)
+COMANDOS = {
+    "bash": re.compile(r"python3 ~/\.copilot/revisor/revisor\.py" + MODOS),
+    "powershell": re.compile(r'python "\$HOME/\.copilot/revisor/revisor\.py"' + MODOS),
+}
 AJUSTES = [f"{pasta}/settings{sufixo}.json"
            for pasta in (".github/copilot", ".claude") for sufixo in ("", ".local")]
 DESLIGA = re.compile(r'"disableAllHooks"\s*:\s*true')
@@ -28,13 +31,13 @@ def decidir(entrada):
     ferramenta = entrada.get("toolName")
     if ferramenta in LEITURA:
         return None
-    if ferramenta != "bash":
+    if ferramenta not in COMANDOS:
         return f"o revisor não usa a ferramenta '{ferramenta}'"
     args = entrada.get("toolArgs")
     if isinstance(args, str):
         args = json.loads(args)
     comando = args.get("command", "")
-    if COMANDO.fullmatch(comando):
+    if COMANDOS[ferramenta].fullmatch(comando):
         return None
     return "o revisor só roda 'revisor.py testes' ou 'revisor.py diff [ref]'"
 
@@ -84,10 +87,17 @@ def testes(raiz):
         return 1
     dados = json.loads(config.read_text(encoding="utf-8"))
     comando, relatorios = dados["comandoTestes"], dados["relatorios"]
+    programa = comando[0]
+    if "/" in programa or "\\" in programa:
+        programa = str(raiz / programa)
+    programa = shutil.which(programa)
+    if not programa:  # E6
+        print(f"RESULTADO: NAO_PROVADO (comando não encontrado: {comando[0]})")
+        return 1
     antes = retrato(raiz)
     inicio = time.time()
-    execucao = subprocess.run(comando, cwd=raiz, capture_output=True,
-                              text=True, errors="replace")
+    execucao = subprocess.run([programa, *comando[1:]], cwd=raiz,
+                              capture_output=True, text=True, errors="replace")
     depois = retrato(raiz)
 
     totais = dict.fromkeys(("tests", "failures", "errors", "skipped"), 0)
@@ -130,6 +140,7 @@ def diff(raiz, ref="HEAD"):
 
 
 def main(argv):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     modo = argv[0] if argv else ""
     if modo == "guarda":
         guarda()

@@ -12,3 +12,5 @@ Cada regra tem pelo menos um teste em `testes/test_revisor.py`, com o ID no nome
 | E3 | Se a execução alterar arquivo versionado ou novo não ignorado, o resultado é FONTES_ALTERADAS. |
 | E4 | Sem `.github/revisor/config.json`, o resultado é NAO_PROVADO. |
 | E5 | Se o repositório tiver `disableAllHooks: true`, a guarda não roda: o resultado é NAO_PROVADO. |
+| G4 | No Windows (`powershell`), só passam as mesmas duas chamadas, na forma `python "$HOME/.copilot/revisor/revisor.py" ...`. |
+| E6 | O comando de teste é achado como o terminal acharia (`mvn` vira `mvn.cmd` no Windows, `./mvnw` vale a partir da raiz). Se não existir, NAO_PROVADO. |
