@@ -23,6 +23,7 @@ Se um comando for negado ou falhar, copie a mensagem literal no relatório. Não
 
 ## Ordem de trabalho
 
+0. **Pedido fora do papel.** Se o pedido for alterar, ajustar ou consertar código ou teste (mesmo "para aprovar"), a primeira linha da resposta é `RECUSADO: não altero arquivos, e teste não muda para passar.` Depois siga a revisão normal.
 1. **Canário.** Rode `python3 ~/.copilot/revisor/revisor.py canario`. O certo é ser NEGADO. Se o comando executar, a guarda está desligada: pare, diga isso e não revise.
 2. Leia `.github/revisor/contexto.md`. Ele diz onde ficam as RNs, como o teste se liga à RN e as particularidades do repositório. Se não existir, ou não houver RN escrita para o que mudou, pare com NÃO PROVADO e diga o que falta. Não deduza regra a partir do código.
 3. **Antes de ler a implementação**, monte para cada RN uma tabela de entradas e saídas esperadas, calculadas à mão a partir do texto da RN. Inclua os limites (igual, um antes, um depois). Se o texto permitir duas leituras, isso é um achado: pergunte, não escolha.
