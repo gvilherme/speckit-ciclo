@@ -30,6 +30,12 @@ def git(raiz, *args):
                           check=True, capture_output=True).stdout
 
 
+def secoes(texto):
+    """{'RN-001': texto da seção}, sem depender de fim de linha."""
+    partes = re.split(r"^#{1,6}\s*(RN-\d+)", "\n".join(texto.splitlines()), flags=re.M)
+    return {i: corpo.strip() for i, corpo in zip(partes[1::2], partes[2::2])}
+
+
 class Repo:
     def __init__(self, cwd):
         self.raiz = Path(git(cwd, "rev-parse", "--show-toplevel").decode().strip()).resolve()
@@ -69,10 +75,16 @@ class Repo:
         return sorted({n.decode() for n in nomes.split(b"\0") if n})
 
     def rns_sem_teste(self):
+        """RNs criadas ou alteradas em relação ao HEAD e sem teste."""
         regras = self.raiz / self.cfg["regras"]
         if not regras.is_file():
             return []
-        ids = re.findall(r"^#{1,6}\s*(RN-\d+)", regras.read_text(encoding="utf-8"), re.M)
+        antes = ""
+        if self.no_head(self.cfg["regras"]):
+            antes = git(self.raiz, "show", "HEAD:" + self.cfg["regras"]).decode("utf-8")
+        antes = secoes(antes)
+        ids = [i for i, texto in secoes(regras.read_text(encoding="utf-8")).items()
+               if antes.get(i) != texto]
         nomes = git(self.raiz, "ls-files", "-co", "--exclude-standard", "-z").split(b"\0")
         testes = ""
         for nome in (n.decode() for n in nomes if n):

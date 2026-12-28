@@ -116,6 +116,24 @@ class Portao(Base):
         self.rodar("post", toolName="edit", toolArgs={"path": REGRAS})
         self.assertIn("C8: sem teste: RN-002", self.motivo_fim())
 
+    def test_C8_rn_antiga_sem_teste_nao_barra(self):
+        self.gravar(REGRAS, "## RN-001: tarifa\n\n## RN-007: antiga\n")
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit",
+                        "-qam", "legado"], cwd=self.raiz, check=True)
+        self.rodar("prompt")
+        self.assertEqual("", self.motivo_fim())
+        self.assertIsNone(self.pre("edit", path=CODIGO))
+        # RN nova ao lado não acorda a antiga, nem com CRLF do Windows
+        self.gravar(REGRAS, "## RN-001: tarifa\r\n\r\n## RN-007: antiga\r\n\r\n## RN-008: nova\r\n")
+        self.rodar("post", toolName="edit", toolArgs={"path": REGRAS})
+        self.assertIn("C8: sem teste: RN-008.", self.motivo_fim())
+
+    def test_C4_rn_alterada_sem_teste_tambem_conta(self):
+        self.gravar(TESTE, "vazio\n")
+        self.assertIsNone(self.pre("edit", path=CODIGO))
+        self.gravar(REGRAS, "## RN-001: tarifa nova\n")
+        self.assertEqual("deny", self.pre("edit", path=CODIGO))
+
     def test_C9_codigo_sem_revisao_barra_ate_o_revisor_ver(self):
         self.rodar("prompt")
         self.gravar(CODIGO, "class Tarifa { int x; }\n")
