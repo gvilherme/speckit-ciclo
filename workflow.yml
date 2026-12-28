@@ -1,0 +1,104 @@
+schema_version: "1.0"
+workflow:
+  id: ciclo
+  name: Ciclo de desenvolvimento
+  version: "0.1.0"
+  author: "Ciclo"
+  description: "Gera e valida uma feature com Copilot CLI e Spec Kit."
+requires:
+  speckit_version: ">=1.5.1"
+  integrations:
+    any: [copilot]
+inputs:
+  demanda:
+    type: string
+    required: true
+    prompt: "Qual comportamento deve mudar?"
+  requisitos:
+    type: string
+    default: ""
+  desenho:
+    type: string
+    default: ""
+  entrega:
+    type: string
+    default: ""
+steps:
+  - id: especificar
+    integration: copilot
+    command: speckit.specify
+    input:
+      args: "{{ inputs.demanda }}"
+  - id: esclarecer
+    integration: copilot
+    command: speckit.clarify
+    input:
+      args: "Destaque questões bloqueantes. Não responda pelo usuário. Se faltar interação, liste dúvidas para a revisão."
+  - id: cenarios
+    integration: copilot
+    type: prompt
+    prompt: >-
+      Localize spec.md da feature ativa. Consulte o RAG somente se autorizado,
+      por projeto e versão, sem dados sensíveis. Cite a fonte.
+      Delegue ao agente ciclo-cenarios a derivação de exemplos sem mostrar uma solução.
+      Devolva critérios, casos de fronteira e decisões pendentes. Se a delegação
+      não ocorrer, identifique a limitação. Não edite o projeto.
+  - id: revisar-spec
+    type: gate
+    verdict_input: requisitos
+    message: "Resolva dúvidas na spec e incorpore os exemplos aceitos antes de aprovar."
+    options: [approve, reject]
+    on_reject: abort
+  - id: planejar
+    integration: copilot
+    command: speckit.plan
+    input:
+      args: "Use a spec ativa, a arquitetura vigente, os contratos e a CI local. Inclua como validar cada efeito."
+  - id: tarefas
+    integration: copilot
+    command: speckit.tasks
+    input:
+      args: "Inclua testes antes da implementação por história. Só marque [P] em tarefas realmente independentes."
+  - id: analisar
+    integration: copilot
+    command: speckit.analyze
+    input:
+      args: "Verifique cobertura dos critérios, dependências e conflitos com a constituição. Liste bloqueios."
+  - id: revisar-plano
+    type: gate
+    verdict_input: desenho
+    message: "Confira plan.md, tasks.md e analyze. Resolva bloqueios e rode analyze novamente se necessário. Aprovar autoriza implementar a feature."
+    options: [approve, reject]
+    on_reject: abort
+  - id: implementar
+    integration: copilot
+    command: speckit.implement
+    input:
+      args: "Somente a feature aprovada. Preserve alterações existentes. Não publique nem faça commit."
+  - id: verificar
+    integration: copilot
+    type: prompt
+    prompt: >-
+      Descubra no build e na CI os testes locais pertinentes. Execute os testes
+      focados e a verificação de módulo permitida, sem deploy nem escrita em
+      sistemas externos. Confira contagens, informe comandos e resultados reais,
+      inclusive falhas e testes ignorados. Não altere fontes ou testes.
+  - id: revisar
+    integration: copilot
+    type: prompt
+    prompt: >-
+      Encaminhe ao agente ciclo-revisao os critérios da spec, o diff pertinente
+      incluindo arquivos novos, e relatórios de teste disponíveis, sem segredos.
+      Exija cenário de falha, localização e evidência para cada achado.
+      Declare qualquer limitação de cobertura ou delegação. Não edite arquivos.
+  - id: convergir
+    integration: copilot
+    command: speckit.converge
+    input:
+      args: "Confira a implementação contra spec, plan e tasks. Identifique trabalho pendente."
+  - id: revisar-entrega
+    type: gate
+    verdict_input: entrega
+    message: "Confira diff, testes e tarefas de convergência. Resolva pendências antes de aprovar. A aprovação apenas encerra a execução."
+    options: [approve, reject]
+    on_reject: abort
