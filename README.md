@@ -71,7 +71,7 @@ Se converge acrescentar tarefas, permaneça na última pausa. Rode `/speckit-imp
 Em uma virtualenv de desenvolvimento com Python compatível com Specify CLI, instale a versão testada por um índice autorizado. Dentro desta pasta, rode os testes.
 
 ```sh
-python -m pip install specify-cli==1.5.1
+python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests -v
 ```
 

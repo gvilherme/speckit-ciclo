@@ -3,3 +3,11 @@ __pycache__/
 .venv/
 .env*
 .specify/workflows/runs/
+
+# Credenciais e configuração local
+.env
+*.pem
+*.p12
+*.pfx
+*.key
+.copilot/

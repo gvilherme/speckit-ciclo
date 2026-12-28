@@ -1,0 +1,2 @@
+# Dependência dos testes de integração. O instalador usa a biblioteca padrão.
+specify-cli==1.5.1
