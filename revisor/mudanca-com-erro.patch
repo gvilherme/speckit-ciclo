@@ -1,0 +1,33 @@
+diff --git a/src/main/java/exemplo/TarifaSaque.java b/src/main/java/exemplo/TarifaSaque.java
+index 4545bc2..38fd9d1 100644
+--- a/src/main/java/exemplo/TarifaSaque.java
++++ b/src/main/java/exemplo/TarifaSaque.java
+@@ -4,9 +4,13 @@ import java.math.BigDecimal;
+ 
+ public class TarifaSaque {
+     private static final BigDecimal TARIFA = new BigDecimal("2.50");
++    private static final BigDecimal ISENCAO = new BigDecimal("5000.00");
+ 
+     /** @param saquesNoMes saques já feitos no mês, sem contar o atual */
+     public BigDecimal calcular(int saquesNoMes, BigDecimal saldoMedio) {
++        if (saldoMedio.compareTo(ISENCAO) > 0) {
++            return BigDecimal.ZERO;
++        }
+         return saquesNoMes < 4 ? BigDecimal.ZERO : TARIFA;
+     }
+ }
+diff --git a/src/test/java/exemplo/TarifaSaqueTest.java b/src/test/java/exemplo/TarifaSaqueTest.java
+index 49c2aa6..ebdee1c 100644
+--- a/src/test/java/exemplo/TarifaSaqueTest.java
++++ b/src/test/java/exemplo/TarifaSaqueTest.java
+@@ -20,4 +20,10 @@ class TarifaSaqueTest {
+     void quintoSaqueTarifado() {
+         assertEquals(0, new BigDecimal("2.50").compareTo(tarifa.calcular(4, BigDecimal.TEN)));
+     }
++
++    @Test
++    @DisplayName("RN-002: saldo médio alto é isento")
++    void saldoAltoIsento() {
++        assertEquals(0, BigDecimal.ZERO.compareTo(tarifa.calcular(10, new BigDecimal("9000.00"))));
++    }
+ }

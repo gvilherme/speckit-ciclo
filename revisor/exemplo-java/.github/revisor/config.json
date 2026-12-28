@@ -1,0 +1,4 @@
+{
+  "comandoTestes": ["mvn", "-q", "-B", "test"],
+  "relatorios": "target/surefire-reports/TEST-*.xml"
+}
